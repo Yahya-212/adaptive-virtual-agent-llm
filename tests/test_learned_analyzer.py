@@ -2,17 +2,18 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 from pathlib import Path
 
 import pytest
 
-from data.generate_train_dataset import filter_and_verify_no_leakage
 from src.config import Settings
 from src.input_analyzer import (
     LearnedInputAnalyzer,
     RuleBasedInputAnalyzer,
     create_input_analyzer,
+    normalize_text,
 )
 from src.pipeline import TurnPipeline
 from src.scenarios import get_scenario
@@ -38,14 +39,24 @@ def test_phase2a_datasets_and_zero_leakage() -> None:
     assert sum(1 for r in train if r["expected_is_mixed"]) >= 20
     assert sum(1 for r in hard if r["expected_is_mixed"]) >= 2
 
-    _, audit = filter_and_verify_no_leakage(
-        train,
-        (TEST_STD_PATH, TEST_HARD_PATH),
-        max_cosine=0.72,
-    )
-    assert audit["exact_removed"] == 0
-    assert audit["similarity_removed"] == 0
-    assert audit["max_cosine_observed"] < 0.72
+    # Pure-Python exact normalized zero-leakage check (always runs in CI without sklearn).
+    train_norms = {normalize_text(r["text"]) for r in train}
+    for test_path in (TEST_STD_PATH, TEST_HARD_PATH):
+        test_items = json.loads(test_path.read_text(encoding="utf-8"))
+        test_norms = {normalize_text(item["text"]) for item in test_items}
+        assert not (train_norms & test_norms)
+
+    if importlib.util.find_spec("sklearn") is not None:
+        from data.generate_train_dataset import filter_and_verify_no_leakage
+
+        _, audit = filter_and_verify_no_leakage(
+            train,
+            (TEST_STD_PATH, TEST_HARD_PATH),
+            max_cosine=0.72,
+        )
+        assert audit["exact_removed"] == 0
+        assert audit["similarity_removed"] == 0
+        assert audit["max_cosine_observed"] < 0.72
 
 
 def test_learned_input_analyzer_with_stub_and_factory() -> None:

@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import base64
 import json
+import sys
+import types
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock
 
 import pytest
 from fastapi.testclient import TestClient
@@ -156,20 +158,26 @@ def test_websocket_video_frame_fuses_and_never_persists_images(tmp_path: Path) -
     assert "vision:gaze_averted" in entry["input_analysis"]["matched_cues"]
 
 
-def test_learned_analyzer_singleton_cache_reuses_checkpoint(tmp_path: Path) -> None:
+def test_learned_analyzer_singleton_cache_reuses_checkpoint(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     clear_learned_model_cache()
     model_dir = tmp_path / "fake_model"
     model_dir.mkdir()
     (model_dir / "weights.pt").write_bytes(b"placeholder")
 
     fake_bundle = ("model", "tok", {"intent_labels": ["other"], "max_length": 32}, "cpu")
-    with patch("src.learned_model.load_multitask_checkpoint", return_value=fake_bundle) as loader:
-        cfg = Settings(learned_analyzer_model_dir=str(model_dir), learned_analyzer_device="cpu")
-        a1 = LearnedInputAnalyzer(cfg)
-        a2 = LearnedInputAnalyzer(cfg)
-        a1._ensure_loaded()
-        a2._ensure_loaded()
-        assert loader.call_count == 1
+    fake_loader = MagicMock(return_value=fake_bundle)
+    fake_module = types.SimpleNamespace(load_multitask_checkpoint=fake_loader)
+    monkeypatch.setitem(sys.modules, "src.learned_model", fake_module)
+
+    cfg = Settings(learned_analyzer_model_dir=str(model_dir), learned_analyzer_device="cpu")
+    a1 = LearnedInputAnalyzer(cfg)
+    a2 = LearnedInputAnalyzer(cfg)
+    a1._ensure_loaded()
+    a2._ensure_loaded()
+    assert fake_loader.call_count == 1
     clear_learned_model_cache()
 
 
