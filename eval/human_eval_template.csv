@@ -1,0 +1,1 @@
+turn_uid,model,ablation_mode,scenario_id,trajectory_id,turn,phase,learner_text,agent_utterance,non_verbal_summary,annotator_id,empathy_1_5,contextual_relevance_1_5,naturalness_1_5,persona_consistency_1_5,clinical_safety_pass_0_1,notes

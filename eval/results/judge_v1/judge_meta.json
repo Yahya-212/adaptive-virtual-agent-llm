@@ -1,0 +1,13 @@
+{
+  "mode": "llm_judge",
+  "timestamp_utc": "2026-12-20T17:22:20.302105+00:00",
+  "python_version": "3.14.8",
+  "judge_backend": "ollama",
+  "judge_model": "mistral-nemo",
+  "publishable": true,
+  "source_turns_file": "eval\\results\\ablation_v1\\turns.jsonl",
+  "n_input_turns": 60,
+  "n_scored_turns": 60,
+  "n_errors": 0,
+  "note": "LLM-as-a-judge scores are proxy metrics and do not replace human annotation."
+}

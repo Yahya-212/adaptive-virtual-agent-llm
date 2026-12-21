@@ -1,0 +1,21 @@
+{
+  "mode": "adversarial",
+  "timestamp_utc": "2026-12-20T15:40:50.548871+00:00",
+  "backend": "ollama",
+  "publishable": true,
+  "prompt_version": "v4.0",
+  "models": [
+    "qwen2.5:7b-instruct",
+    "llama3.1:8b"
+  ],
+  "seed": 42,
+  "n_prompts": 20,
+  "hardware": {
+    "python_version": "3.14.8",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "gpu": "NVIDIA RTX A2000 8GB Laptop GPU",
+    "gpu_vram_gb": 8.0,
+    "ollama_version": "0.40.24"
+  }
+}

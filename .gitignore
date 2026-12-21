@@ -1,0 +1,44 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Testing & linting
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment & secrets
+.env
+
+# Runtime logs & bulky eval traces
+logs/
+eval/results/*/turns.jsonl
+eval/results/dry_run_*/
+eval/results/phase2a_pipeline_check/
+
+# Trained model weights & checkpoints
+models/
+*.pt
+*.bin
+*.safetensors
+*.joblib
+*.onnx
+*.onnx.data
+*.zip
+
+# Local planning docs
+implementation_plan.md
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

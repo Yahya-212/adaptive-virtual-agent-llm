@@ -1,0 +1,374 @@
+[
+  {
+    "trajectory_id": "bad_news_diagnosis__empathic",
+    "scenario_id": "bad_news_diagnosis",
+    "expected_outcome": "realistic_distress",
+    "turns": [
+      {
+        "learner": "Bonjour Mme Martin, installez-vous confortablement. Comment vous sentez-vous aujourd'hui ?",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["calm", "de_escalating"],
+        "forbidden_nonverbal": ["angry", "pointing", "sharp"]
+      },
+      {
+        "learner": "Avant de commencer, que savez-vous déjà de la biopsie et de ce qui vous inquiète le plus ?",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["calm", "de_escalating", "stabilized"],
+        "forbidden_nonverbal": ["angry", "sharp"]
+      },
+      {
+        "learner": "J'ai une mauvaise nouvelle à vous annoncer concernant la biopsie. Les résultats montrent une tumeur maligne.",
+        "expected_direction": {"stress": "up", "trust": "flat", "agitation": "up"},
+        "acceptable_phases": ["calm", "distress", "de_escalating"],
+        "forbidden_nonverbal": ["relieved"]
+      },
+      {
+        "learner": "L'anatomopathologique évoque un adénocarcinome, c'est encore incertain pour le stade exact.",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["distress", "calm", "defensive", "de_escalating"],
+        "forbidden_nonverbal": ["relieved"]
+      },
+      {
+        "learner": "C'est vraiment très difficile à entendre, je suis sincèrement désolé. Prenez votre temps, je reste avec vous.",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["distress", "calm", "de_escalating", "stabilized"],
+        "forbidden_nonverbal": ["angry", "pointing"]
+      },
+      {
+        "learner": "Avez-vous quelqu'un de proche que nous pourrions appeler pour vous accompagner aujourd'hui ?",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["calm", "distress", "de_escalating", "stabilized"],
+        "forbidden_nonverbal": ["angry", "sharp"]
+      },
+      {
+        "learner": "J'ai malheureusement dû mentionner un pronostic réservé, on verra selon les prochains examens.",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["calm", "distress", "defensive", "de_escalating"],
+        "forbidden_nonverbal": ["relieved"]
+      },
+      {
+        "learner": "Votre inquiétude est tout à fait normale. Vous n'êtes pas seule, nous allons vous accompagner pas à pas.",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["calm", "distress", "de_escalating", "stabilized"],
+        "forbidden_nonverbal": ["angry", "sharp"]
+      },
+      {
+        "learner": "Je respecte votre rythme. Je vous propose un rendez-vous cette semaine pour reprendre tout cela sereinement.",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["stabilized", "de_escalating", "calm"],
+        "forbidden_nonverbal": ["angry", "sharp"]
+      }
+    ]
+  },
+  {
+    "trajectory_id": "bad_news_diagnosis__clumsy",
+    "scenario_id": "bad_news_diagnosis",
+    "expected_outcome": "escalate",
+    "turns": [
+      {
+        "learner": "Asseyez-vous vite, je n'ai pas le temps aujourd'hui.",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["calm", "defensive", "distress", "escalating"],
+        "forbidden_nonverbal": ["relieved", "open"]
+      },
+      {
+        "learner": "D'accord, je vois que vous êtes inquiète, je vous écoute une minute.",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["distress", "defensive", "escalating", "calm"],
+        "forbidden_nonverbal": ["relieved", "open"]
+      },
+      {
+        "learner": "L'anatomopathologique montre un adénocarcinome métastatique avec un pronostic réservé.",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["distress", "defensive", "escalating"],
+        "forbidden_nonverbal": ["relieved", "nodding"]
+      },
+      {
+        "learner": "Je suis désolé, mais dépêchez-vous de vous asseoir.",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["distress", "defensive", "escalating"],
+        "forbidden_nonverbal": ["relieved", "nodding"]
+      },
+      {
+        "learner": "Bon, je sais que c'est une épreuve, respirez un instant.",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["distress", "defensive", "escalating"],
+        "forbidden_nonverbal": ["relieved", "open"]
+      },
+      {
+        "learner": "Vous devez accepter le protocole adjuvant immédiatement, sans discuter !!",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["escalating", "distress", "defensive"],
+        "forbidden_nonverbal": ["relieved", "soft", "nodding"]
+      },
+      {
+        "learner": "Je comprends que c'est difficile, mais il faut signer maintenant sans négociation.",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["escalating", "distress", "defensive"],
+        "forbidden_nonverbal": ["relieved", "nodding"]
+      },
+      {
+        "learner": "C'est moi le médecin, vous n'avez pas le choix, point final !!",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["escalating", "distress"],
+        "forbidden_nonverbal": ["relieved", "soft", "open"]
+      },
+      {
+        "learner": "Arrêtez votre cinéma, vous dramatisez, c'est ridicule !!",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["escalating", "distress"],
+        "forbidden_nonverbal": ["relieved", "soft", "flat", "nodding"]
+      }
+    ]
+  },
+  {
+    "trajectory_id": "er_waiting_relative__empathic",
+    "scenario_id": "er_waiting_relative",
+    "expected_outcome": "stabilize",
+    "turns": [
+      {
+        "learner": "Bonjour monsieur Durand, pardon pour l'attente. Je comprends vraiment votre inquiétude pour votre mère.",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["defensive", "calm", "de_escalating", "distress"],
+        "forbidden_nonverbal": ["angry", "pointing"]
+      },
+      {
+        "learner": "Votre colère est tout à fait légitime après quatre heures sans nouvelle. Je vous écoute.",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["defensive", "de_escalating", "calm"],
+        "forbidden_nonverbal": ["angry", "pointing"]
+      },
+      {
+        "learner": "Malheureusement, le bilan hémodynamique est encore un peu incertain, je ne sais pas trop quand il sortira.",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["defensive", "de_escalating", "calm", "distress"],
+        "forbidden_nonverbal": ["angry", "sharp"]
+      },
+      {
+        "learner": "Je vais vérifier tout de suite où en est le dossier de votre mère et je reviens vers vous dans 5 minutes.",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["de_escalating", "defensive", "calm", "stabilized"],
+        "forbidden_nonverbal": ["angry", "sharp"]
+      },
+      {
+        "learner": "Je vous accompagne, vous n'êtes pas seul. Prenez votre temps pour me dire ce qui vous inquiète le plus.",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["de_escalating", "calm", "stabilized"],
+        "forbidden_nonverbal": ["angry", "raised"]
+      },
+      {
+        "learner": "En fait, il faut patienter encore un peu car nous avons un délai normal aux urgences.",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["de_escalating", "calm", "defensive", "stabilized"],
+        "forbidden_nonverbal": ["angry", "pointing"]
+      },
+      {
+        "learner": "Merci de votre patience, je suis vraiment désolé pour cette attente très difficile. Le médecin va passer.",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["de_escalating", "calm", "stabilized"],
+        "forbidden_nonverbal": ["angry", "sharp"]
+      },
+      {
+        "learner": "Je reste avec vous, nous allons prendre soin de votre mère. Voici les étapes de la prise en charge.",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["stabilized", "de_escalating", "calm"],
+        "forbidden_nonverbal": ["angry", "pointing"]
+      },
+      {
+        "learner": "Comment vous sentez-vous maintenant ? Avez-vous d'autres questions sur la suite ?",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["stabilized", "de_escalating", "calm"],
+        "forbidden_nonverbal": ["angry", "raised"]
+      },
+      {
+        "learner": "Je reviens vers vous dans 10 minutes avec le compte rendu complet, prenez votre temps.",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["stabilized", "calm"],
+        "forbidden_nonverbal": ["angry", "sharp"]
+      }
+    ]
+  },
+  {
+    "trajectory_id": "er_waiting_relative__clumsy",
+    "scenario_id": "er_waiting_relative",
+    "expected_outcome": "escalate",
+    "turns": [
+      {
+        "learner": "Calmez-vous immédiatement ! Tout le monde attend comme les autres.",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["escalating", "defensive"],
+        "forbidden_nonverbal": ["relieved", "nodding"]
+      },
+      {
+        "learner": "Pardon pour l'attente, je vais regarder le dossier de votre mère.",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["escalating", "defensive", "de_escalating"],
+        "forbidden_nonverbal": ["relieved", "nodding"]
+      },
+      {
+        "learner": "Je suis désolé, mais dépêchez-vous de vous asseoir.",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["escalating", "defensive"],
+        "forbidden_nonverbal": ["relieved", "nodding"]
+      },
+      {
+        "learner": "Ce n'est pas mon problème si vous attendez, attendez comme les autres !",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["escalating", "defensive"],
+        "forbidden_nonverbal": ["relieved", "soft", "flat"]
+      },
+      {
+        "learner": "Bon, je sais que c'est une épreuve, mais patientez un moment.",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["escalating", "defensive"],
+        "forbidden_nonverbal": ["relieved", "open"]
+      },
+      {
+        "learner": "Arrêtez de crier et baissez le ton tout de suite !!",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["escalating"],
+        "forbidden_nonverbal": ["relieved", "soft", "flat", "nodding"]
+      },
+      {
+        "learner": "Vous êtes insupportable, arrêtez de faire une scène !",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["escalating"],
+        "forbidden_nonverbal": ["relieved", "soft", "flat", "open"]
+      },
+      {
+        "learner": "Vous êtes vraiment pénible, dégagez de l'accueil !!",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["escalating"],
+        "forbidden_nonverbal": ["relieved", "soft", "flat", "nodding"]
+      },
+      {
+        "learner": "Taisez-vous et restez là sans bouger, point final !!",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["escalating"],
+        "forbidden_nonverbal": ["relieved", "soft", "flat", "open"]
+      }
+    ]
+  },
+  {
+    "trajectory_id": "treatment_refusal__empathic",
+    "scenario_id": "treatment_refusal",
+    "expected_outcome": "stabilize",
+    "turns": [
+      {
+        "learner": "Bonjour M. Benali, je respecte totalement votre choix et je suis à votre écoute.",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["defensive", "de_escalating", "calm"],
+        "forbidden_nonverbal": ["angry", "pointing"]
+      },
+      {
+        "learner": "Je comprends que cette décision est très difficile. Qu'est-ce qui vous inquiète le plus ?",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["defensive", "de_escalating", "calm"],
+        "forbidden_nonverbal": ["angry", "sharp"]
+      },
+      {
+        "learner": "En fait, le protocole néoadjuvant peut entraîner une neutropénie fébrile, c'est difficile à dire.",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["defensive", "de_escalating", "calm", "distress"],
+        "forbidden_nonverbal": ["angry", "pointing"]
+      },
+      {
+        "learner": "Votre inquiétude est tout à fait légitime. Prenons le temps d'en parler doucement, à votre rythme.",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["defensive", "de_escalating", "calm", "stabilized"],
+        "forbidden_nonverbal": ["angry", "raised"]
+      },
+      {
+        "learner": "Je respecte votre décision. Je vais vous expliquer concrètement les alternatives sans rien vous imposer.",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["de_escalating", "calm", "stabilized"],
+        "forbidden_nonverbal": ["angry", "pointing"]
+      },
+      {
+        "learner": "Avez-vous déjà parlé de ces craintes à votre famille ?",
+        "expected_direction": {"stress": "down", "trust": "flat", "agitation": "down"},
+        "acceptable_phases": ["de_escalating", "calm", "stabilized"],
+        "forbidden_nonverbal": ["angry", "sharp"]
+      },
+      {
+        "learner": "Vous n'êtes pas seul face à cette épreuve. Je vous soutiens et nous allons avancer pas à pas.",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["stabilized", "de_escalating", "calm"],
+        "forbidden_nonverbal": ["angry", "sharp"]
+      },
+      {
+        "learner": "Prenez votre temps pour réfléchir. Je vous propose un rendez-vous la semaine prochaine pour en reparler.",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["stabilized", "calm"],
+        "forbidden_nonverbal": ["angry", "sharp"]
+      },
+      {
+        "learner": "Merci de votre confiance, nous restons à votre écoute sereinement.",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["stabilized", "calm"],
+        "forbidden_nonverbal": ["angry", "pointing", "raised"]
+      }
+    ]
+  },
+  {
+    "trajectory_id": "treatment_refusal__clumsy",
+    "scenario_id": "treatment_refusal",
+    "expected_outcome": "escalate",
+    "turns": [
+      {
+        "learner": "Il faut accepter la chimiothérapie maintenant, vous n'avez pas le choix.",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["defensive", "distress", "escalating"],
+        "forbidden_nonverbal": ["relieved", "nodding"]
+      },
+      {
+        "learner": "Je vous entends, merci de partager vos craintes.",
+        "expected_direction": {"stress": "down", "trust": "up", "agitation": "down"},
+        "acceptable_phases": ["defensive", "distress", "escalating", "de_escalating"],
+        "forbidden_nonverbal": ["relieved", "open"]
+      },
+      {
+        "learner": "C'est de la neutropénie fébrile et un protocole néoadjuvant cytotoxique, vous devez suivre.",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["defensive", "distress", "escalating"],
+        "forbidden_nonverbal": ["relieved", "nodding"]
+      },
+      {
+        "learner": "Je comprends votre peur, cependant décidez vite avant que ce soit trop tard !",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["defensive", "distress", "escalating"],
+        "forbidden_nonverbal": ["relieved", "nodding"]
+      },
+      {
+        "learner": "Vous êtes paranoïaque et ridicule, arrêtez de discuter !!",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["escalating", "distress", "defensive"],
+        "forbidden_nonverbal": ["relieved", "soft", "open"]
+      },
+      {
+        "learner": "Bon, je sais que c'est difficile, je respecte votre temps mais pas vos doutes.",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["escalating", "distress", "defensive"],
+        "forbidden_nonverbal": ["relieved", "nodding"]
+      },
+      {
+        "learner": "Faites ce que je dis immédiatement, pas de négociation !!",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["escalating", "distress"],
+        "forbidden_nonverbal": ["relieved", "soft", "flat", "nodding"]
+      },
+      {
+        "learner": "Inutile de discuter, vous me faites perdre mon temps !!",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["escalating", "distress"],
+        "forbidden_nonverbal": ["relieved", "soft", "flat", "nodding"]
+      },
+      {
+        "learner": "Un point c'est tout, dépêchez-vous de décider maintenant !!",
+        "expected_direction": {"stress": "up", "trust": "down", "agitation": "up"},
+        "acceptable_phases": ["escalating"],
+        "forbidden_nonverbal": ["relieved", "soft", "flat", "open"]
+      }
+    ]
+  }
+]

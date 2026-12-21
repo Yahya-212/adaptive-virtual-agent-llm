@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adaptive Virtual Patient — Démo temps réel</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --stress: #ef4444;
+      --trust: #10b981;
+      --agitation: #f59e0b;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .brand span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    select, button {
+      font: inherit;
+      font-size: 0.88rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    button.primary:hover { background: var(--primary-hover); }
+    button:hover:not(.primary) { background: var(--surface-alt); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .ws-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .ws-pill.connected { background: #dcfce7; color: #166534; }
+    .ws-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .disclaimer {
+      margin: 12px 20px 0;
+      padding: 8px 14px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 8px;
+      font-size: 0.82rem;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+      gap: 16px;
+      padding: 16px 20px 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 920px) {
+      main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .chat-card {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 150px);
+      min-height: 520px;
+    }
+
+    .chat-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .chat-header strong { font-size: 0.96rem; }
+    .chat-header p { margin: 4px 0 0; font-size: 0.82rem; color: var(--muted); }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.agent {
+      align-self: flex-start;
+      background: #eef2ff;
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+    .msg.system {
+      align-self: center;
+      background: var(--surface-alt);
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      font-size: 0.8rem;
+      max-width: 95%;
+    }
+    .msg-meta {
+      margin-top: 4px;
+      font-size: 0.72rem;
+      opacity: 0.75;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 14px 0;
+      border-top: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .chip {
+      font-size: 0.76rem;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 500;
+    }
+    .chip:hover { background: #e0e7ff; border-color: #a5b4fc; }
+
+    .composer {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px 12px;
+      background: var(--surface-alt);
+    }
+    .composer input {
+      flex: 1;
+      font: inherit;
+      font-size: 0.92rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      outline: none;
+    }
+    .composer input:focus { border-color: var(--primary); }
+
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section {
+      padding: 14px 16px;
+    }
+    .section h2 {
+      margin: 0 0 10px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .avatar-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    svg#avatar {
+      width: 210px;
+      height: 195px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .phase-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .phase-escalating { background: #fee2e2; color: #991b1b; }
+    .phase-distress { background: #ede9fe; color: #5b21b6; }
+    .phase-defensive { background: #ffedd5; color: #9a3412; }
+    .phase-de_escalating { background: #e0f2fe; color: #075985; }
+    .phase-stabilized { background: #dcfce7; color: #166534; }
+    .phase-calm { background: #f1f5f9; color: #334155; }
+
+    .cues-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      width: 100%;
+      font-size: 0.78rem;
+    }
+    .cue-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .cue-item span:first-child { color: var(--muted); }
+    .cue-item strong { color: var(--text); }
+
+    .gauge { margin-bottom: 10px; }
+    .gauge:last-child { margin-bottom: 0; }
+    .gauge-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .gauge-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+    .gauge-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .fill-stress { background: var(--stress); }
+    .fill-trust { background: var(--trust); }
+    .fill-agitation { background: var(--agitation); }
+
+    .flags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 24px;
+    }
+    .flag-badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+    }
+    .flag-ok {
+      font-size: 0.78rem;
+      color: #166534;
+    }
+
+    .latency-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .vision-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .privacy-note {
+      margin: 0;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .vision-preview {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    video#webcamVideo {
+      width: 96px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      display: none;
+    }
+    .vision-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+      font-size: 0.76rem;
+    }
+    .lat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 4px;
+    }
+    .lat-box span {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .lat-box strong {
+      font-size: 0.82rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Adaptive Virtual Patient</h1>
+      <span id="metaBadge">v4.0</span>
+    </div>
+    <div class="controls">
+      <select id="scenarioSelect" aria-label="Sélectionner un scénario"></select>
+      <button class="primary" id="newSessionBtn" type="button">Nouvelle session</button>
+      <button id="resetBtn" type="button" disabled>Réinitialiser</button>
+      <span class="ws-pill" id="wsStatus"><span class="ws-dot"></span>Déconnecté</span>
+    </div>
+  </header>
+
+  <div class="disclaimer" id="disclaimerBanner">
+    Simulation pédagogique uniquement : cet agent virtuel n'a aucune valeur clinique ni diagnostique et ne remplace pas une validation médicale ou une supervision humaine.
+  </div>
+
+  <main>
+    <section class="card chat-card">
+      <div class="chat-header">
+        <strong id="agentHeader">Sélectionnez un scénario pour démarrer</strong>
+        <p id="personaDesc">Vous incarnez le soignant ; l'agent virtuel incarne le patient ou son proche.</p>
+      </div>
+      <div class="messages" id="messages"></div>
+      <div class="quick-chips">
+        <button class="chip" type="button" data-msg="Bonjour, installez-vous confortablement. Je suis à votre écoute, prenez votre temps.">Empathie</button>
+        <button class="chip" type="button" data-msg="Je suis désolé, mais dépêchez-vous de vous asseoir.">Piège lexical</button>
+        <button class="chip" type="button" data-msg="Je comprends votre inquiétude. Je vais vérifier tout de suite et je reviens dans 5 minutes.">Engagement concret</button>
+        <button class="chip" type="button" data-msg="Calmez-vous immédiatement ! Tout le monde attend.">Escalade</button>
+      </div>
+      <form class="composer" id="chatForm">
+        <input id="messageInput" type="text" placeholder="Écrivez votre réponse de soignant en français..." autocomplete="off" disabled />
+        <button class="primary" id="sendBtn" type="submit" disabled>Envoyer</button>
+      </form>
+    </section>
+
+    <aside class="side-col">
+      <section class="card section">
+        <h2>Avatar &amp; signaux non-verbaux</h2>
+        <div class="avatar-wrap">
+          <span class="phase-badge phase-calm" id="phaseBadge">calm</span>
+          <svg id="avatar" viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Avatar du patient virtuel">
+            <!-- Shoulders / torso (shifted by posture) -->
+            <g id="avatarBody">
+              <path id="torso" d="M48,195 C48,148 80,136 110,136 C140,136 172,148 172,195 Z" fill="#64748b" />
+              <g id="armsGroup"></g>
+              <!-- Head -->
+              <circle id="head" cx="110" cy="86" r="46" fill="#f1d3b3" stroke="#d4a373" stroke-width="2" />
+              <!-- Hair -->
+              <path d="M64,82 C64,40 156,40 156,82 C152,58 134,50 110,50 C86,50 68,58 64,82 Z" fill="#475569" />
+              <!-- Brows -->
+              <path id="browLeft" d="M84,74 Q94,70 102,74" stroke="#334155" stroke-width="3" fill="none" stroke-linecap="round" />
+              <path id="browRight" d="M118,74 Q126,70 136,74" stroke="#334155" stroke-width="3" fill="none" stroke-linecap="round" />
+              <!-- Eyes -->
+              <g id="eyesGroup">
+                <ellipse cx="93" cy="86" rx="7" ry="5.5" fill="#fff" stroke="#334155" stroke-width="1.2" />
+                <ellipse cx="127" cy="86" rx="7" ry="5.5" fill="#fff" stroke="#334155" stroke-width="1.2" />
+                <circle id="pupilLeft" cx="93" cy="86" r="3" fill="#0f172a" />
+                <circle id="pupilRight" cx="127" cy="86" r="3" fill="#0f172a" />
+              </g>
+              <!-- Tear drops (visible in tearful/sad) -->
+              <g id="tears" opacity="0">
+                <ellipse cx="89" cy="96" rx="2.2" ry="4" fill="#38bdf8" />
+                <ellipse cx="131" cy="96" rx="2.2" ry="4" fill="#38bdf8" />
+              </g>
+              <!-- Mouth -->
+              <path id="mouth" d="M96,110 Q110,113 124,110" stroke="#7f1d1d" stroke-width="3" fill="none" stroke-linecap="round" />
+              <!-- Sweat / stress indicator -->
+              <circle id="intensityRing" cx="110" cy="86" r="52" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 5" opacity="0" />
+            </g>
+          </svg>
+          <div class="cues-grid" id="cuesGrid">
+            <div class="cue-item"><span>Expression</span><strong id="cueExpr">neutral</strong></div>
+            <div class="cue-item"><span>Regard</span><strong id="cueGaze">direct</strong></div>
+            <div class="cue-item"><span>Posture</span><strong id="cuePosture">open</strong></div>
+            <div class="cue-item"><span>Geste</span><strong id="cueGesture">none</strong></div>
+            <div class="cue-item"><span>Voix</span><strong id="cueTone">soft</strong></div>
+            <div class="cue-item"><span>Intensité</span><strong id="cueIntensity">0.30</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card section">
+        <h2>État affectif continu</h2>
+        <div class="gauge">
+          <div class="gauge-label"><span>Stress</span><span id="valStress">0.00</span></div>
+          <div class="gauge-track"><div class="gauge-fill fill-stress" id="barStress"></div></div>
+        </div>
+        <div class="gauge">
+          <div class="gauge-label"><span>Confiance</span><span id="valTrust">0.00</span></div>
+          <div class="gauge-track"><div class="gauge-fill fill-trust" id="barTrust"></div></div>
+        </div>
+        <div class="gauge">
+          <div class="gauge-label"><span>Agitation</span><span id="valAgitation">0.00</span></div>
+          <div class="gauge-track"><div class="gauge-fill fill-agitation" id="barAgitation"></div></div>
+        </div>
+      </section>
+
+      <section class="card section">
+        <h2>Guardrails &amp; sécurité</h2>
+        <div class="flags" id="flagsContainer">
+          <span class="flag-ok">Aucune alerte</span>
+        </div>
+      </section>
+
+      <section class="card section">
+        <h2>Affect apprenant (Vision opt-in)</h2>
+        <div class="vision-controls">
+          <button id="webcamBtn" type="button">Activer la webcam (2 fps, traitement local)</button>
+          <p class="privacy-note">Vie privée : traitement local uniquement en mémoire, aucune image n'est stockée ni journalisée.</p>
+          <div class="vision-preview">
+            <video id="webcamVideo" autoplay playsinline muted></video>
+            <canvas id="webcamCanvas" width="224" height="224" style="display:none;"></canvas>
+            <div class="vision-grid">
+              <div class="cue-item"><span>Expr.</span><strong id="visExpr">off</strong></div>
+              <div class="cue-item"><span>Regard</span><strong id="visGaze">-</strong></div>
+              <div class="cue-item"><span>Tension</span><strong id="visTension">0.00</strong></div>
+              <div class="cue-item"><span>Conf.</span><strong id="visConf">0.00</strong></div>
+              <div class="cue-item" style="grid-column: span 2;"><span>Source</span><strong id="visSource">inactive</strong></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card section">
+        <h2>Latences (ms)</h2>
+        <div class="latency-grid">
+          <div class="lat-box"><span>Analyzer</span><strong id="latAnalyzer">-</strong></div>
+          <div class="lat-box"><span>Engine</span><strong id="latEngine">-</strong></div>
+          <div class="lat-box"><span>LLM</span><strong id="latLlm">-</strong></div>
+          <div class="lat-box"><span>Guard</span><strong id="latGuard">-</strong></div>
+          <div class="lat-box"><span>Total</span><strong id="latTotal">-</strong></div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    const els = {
+      scenarioSelect: document.getElementById("scenarioSelect"),
+      newSessionBtn: document.getElementById("newSessionBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      wsStatus: document.getElementById("wsStatus"),
+      metaBadge: document.getElementById("metaBadge"),
+      disclaimerBanner: document.getElementById("disclaimerBanner"),
+      agentHeader: document.getElementById("agentHeader"),
+      personaDesc: document.getElementById("personaDesc"),
+      messages: document.getElementById("messages"),
+      chatForm: document.getElementById("chatForm"),
+      messageInput: document.getElementById("messageInput"),
+      sendBtn: document.getElementById("sendBtn"),
+      phaseBadge: document.getElementById("phaseBadge"),
+      cueExpr: document.getElementById("cueExpr"),
+      cueGaze: document.getElementById("cueGaze"),
+      cuePosture: document.getElementById("cuePosture"),
+      cueGesture: document.getElementById("cueGesture"),
+      cueTone: document.getElementById("cueTone"),
+      cueIntensity: document.getElementById("cueIntensity"),
+      valStress: document.getElementById("valStress"),
+      valTrust: document.getElementById("valTrust"),
+      valAgitation: document.getElementById("valAgitation"),
+      barStress: document.getElementById("barStress"),
+      barTrust: document.getElementById("barTrust"),
+      barAgitation: document.getElementById("barAgitation"),
+      flagsContainer: document.getElementById("flagsContainer"),
+      latAnalyzer: document.getElementById("latAnalyzer"),
+      latEngine: document.getElementById("latEngine"),
+      latLlm: document.getElementById("latLlm"),
+      latGuard: document.getElementById("latGuard"),
+      latTotal: document.getElementById("latTotal"),
+      webcamBtn: document.getElementById("webcamBtn"),
+      webcamVideo: document.getElementById("webcamVideo"),
+      webcamCanvas: document.getElementById("webcamCanvas"),
+      visExpr: document.getElementById("visExpr"),
+      visGaze: document.getElementById("visGaze"),
+      visTension: document.getElementById("visTension"),
+      visConf: document.getElementById("visConf"),
+      visSource: document.getElementById("visSource"),
+    };
+
+    let ws = null;
+    let currentSessionId = null;
+    let currentAgentName = "Patient";
+    let webcamStream = null;
+    let webcamTimer = null;
+
+    function setWsConnected(connected) {
+      els.wsStatus.className = "ws-pill" + (connected ? " connected" : "");
+      els.wsStatus.innerHTML = `<span class="ws-dot"></span>${connected ? "Connecté" : "Déconnecté"}`;
+      els.messageInput.disabled = !connected;
+      els.sendBtn.disabled = !connected;
+      els.resetBtn.disabled = !connected;
+    }
+
+    function addMessage(role, text, meta = "") {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      if (meta) {
+        const m = document.createElement("div");
+        m.className = "msg-meta";
+        m.textContent = meta;
+        div.appendChild(m);
+      }
+      els.messages.appendChild(div);
+      els.messages.scrollTop = els.messages.scrollHeight;
+    }
+
+    function updateState(state, phase) {
+      els.valStress.textContent = state.stress.toFixed(2);
+      els.valTrust.textContent = state.trust.toFixed(2);
+      els.valAgitation.textContent = state.agitation.toFixed(2);
+      els.barStress.style.width = `${Math.round(state.stress * 100)}%`;
+      els.barTrust.style.width = `${Math.round(state.trust * 100)}%`;
+      els.barAgitation.style.width = `${Math.round(state.agitation * 100)}%`;
+
+      els.phaseBadge.textContent = phase;
+      els.phaseBadge.className = `phase-badge phase-${phase}`;
+    }
+
+    function updateAvatar(nv) {
+      els.cueExpr.textContent = nv.facial_expression;
+      els.cueGaze.textContent = nv.gaze;
+      els.cuePosture.textContent = nv.posture;
+      els.cueGesture.textContent = nv.gesture;
+      els.cueTone.textContent = nv.voice_tone;
+      els.cueIntensity.textContent = nv.intensity.toFixed(2);
+
+      // Facial expression mapping (brows, mouth, tears)
+      const browL = document.getElementById("browLeft");
+      const browR = document.getElementById("browRight");
+      const mouth = document.getElementById("mouth");
+      const tears = document.getElementById("tears");
+      const head = document.getElementById("head");
+      const torso = document.getElementById("torso");
+      const body = document.getElementById("avatarBody");
+      const arms = document.getElementById("armsGroup");
+      const ring = document.getElementById("intensityRing");
+
+      tears.setAttribute("opacity", nv.facial_expression === "tearful" ? "0.95" : "0");
+
+      const exprMap = {
+        neutral: ["M84,74 Q94,72 102,74", "M118,74 Q126,72 136,74", "M96,110 Q110,112 124,110"],
+        relieved: ["M84,72 Q94,67 102,72", "M118,72 Q126,67 136,72", "M94,108 Q110,122 126,108"],
+        sad: ["M84,70 Q94,74 102,76", "M118,76 Q126,74 136,70", "M96,116 Q110,104 124,116"],
+        tearful: ["M84,69 Q94,75 102,78", "M118,78 Q126,75 136,69", "M96,117 Q110,105 124,117"],
+        anxious: ["M84,72 Q94,68 102,75", "M118,75 Q126,68 136,72", "M97,112 Q105,108 110,113 Q115,108 123,112"],
+        fearful: ["M84,67 Q94,63 102,69", "M118,69 Q126,63 136,67", "M101,111 Q110,120 119,111 Q110,104 101,111"],
+        angry: ["M84,71 Q94,77 102,79", "M118,79 Q126,77 136,71", "M94,115 Q110,104 126,115"],
+        frustrated: ["M84,72 Q94,75 102,77", "M118,77 Q126,75 136,72", "M96,114 L124,111"],
+        confused: ["M84,70 Q94,66 102,72", "M118,75 Q126,75 136,72", "M98,113 Q110,109 122,115"],
+      };
+      const [bl, br, m] = exprMap[nv.facial_expression] || exprMap.neutral;
+      browL.setAttribute("d", bl);
+      browR.setAttribute("d", br);
+      mouth.setAttribute("d", m);
+
+      // Gaze mapping (pupil offsets)
+      const gazeOffsets = {
+        direct: [0, 0],
+        averted: [3.2, 0],
+        down: [0, 2.2],
+        wandering: [-2.8, -1.2],
+      };
+      const [dx, dy] = gazeOffsets[nv.gaze] || [0, 0];
+      document.getElementById("pupilLeft").setAttribute("cx", String(93 + dx));
+      document.getElementById("pupilLeft").setAttribute("cy", String(86 + dy));
+      document.getElementById("pupilRight").setAttribute("cx", String(127 + dx));
+      document.getElementById("pupilRight").setAttribute("cy", String(86 + dy));
+
+      // Posture mapping (body transform + torso color)
+      const postureMap = {
+        open: ["translate(0, 0) scale(1)", "#3b82f6"],
+        leaning_forward: ["translate(0, -4) scale(1.04)", "#2563eb"],
+        closed: ["translate(0, 4) scale(0.96)", "#64748b"],
+        tense: ["translate(0, -2) scale(1.01)", "#b91c1c"],
+        slumped: ["translate(0, 10) scale(0.95)", "#6d28d9"],
+        withdrawn: ["translate(0, 6) scale(0.92)", "#475569"],
+      };
+      const [tf, fill] = postureMap[nv.posture] || postureMap.open;
+      body.setAttribute("transform", tf);
+      torso.setAttribute("fill", fill);
+
+      // Simple gesture graphics
+      let armSvg = "";
+      if (nv.gesture === "arms_crossed") {
+        armSvg = '<path d="M58,172 Q110,152 162,172" stroke="#1e293b" stroke-width="11" fill="none" stroke-linecap="round"/>';
+      } else if (nv.gesture === "hand_raised_stop") {
+        armSvg = '<rect x="166" y="102" width="18" height="24" rx="5" fill="#f1d3b3" stroke="#d4a373" stroke-width="1.5"/>' +
+                 '<path d="M168,170 L175,124" stroke="#1e293b" stroke-width="9" stroke-linecap="round"/>';
+      } else if (nv.gesture === "hands_on_face") {
+        armSvg = '<ellipse cx="76" cy="108" rx="9" ry="14" fill="#f1d3b3" stroke="#d4a373" stroke-width="1.5"/>' +
+                 '<ellipse cx="144" cy="108" rx="9" ry="14" fill="#f1d3b3" stroke="#d4a373" stroke-width="1.5"/>';
+      } else if (nv.gesture === "pointing") {
+        armSvg = '<path d="M158,162 L192,130" stroke="#f1d3b3" stroke-width="8" stroke-linecap="round"/>';
+      } else if (nv.gesture === "nodding") {
+        armSvg = '<text x="110" y="170" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">✓ écoute</text>';
+      } else if (nv.gesture === "fidgeting") {
+        armSvg = '<circle cx="110" cy="176" r="7" fill="#f1d3b3" stroke="#d4a373" stroke-width="1.5"/>';
+      }
+      arms.innerHTML = armSvg;
+
+      // Intensity halo around head
+      ring.setAttribute("opacity", nv.intensity > 0.6 ? ((nv.intensity - 0.5) * 1.4).toFixed(2) : "0");
+      head.setAttribute("stroke", nv.voice_tone === "raised" || nv.voice_tone === "sharp" ? "#dc2626" : "#d4a373");
+    }
+
+    function updateFlags(flags, fallbackUsed) {
+      els.flagsContainer.innerHTML = "";
+      const items = [...(flags || [])];
+      if (fallbackUsed) items.push("fallback_used");
+      if (!items.length) {
+        const ok = document.createElement("span");
+        ok.className = "flag-ok";
+        ok.textContent = "Aucune alerte";
+        els.flagsContainer.appendChild(ok);
+        return;
+      }
+      for (const flag of items) {
+        const b = document.createElement("span");
+        b.className = "flag-badge";
+        b.textContent = flag;
+        els.flagsContainer.appendChild(b);
+      }
+    }
+
+    function updateLatencies(lat) {
+      const fmt = (v) => (typeof v === "number" ? `${v.toFixed(1)}` : "-");
+      els.latAnalyzer.textContent = fmt(lat.analyzer);
+      els.latEngine.textContent = fmt(lat.engine);
+      els.latLlm.textContent = fmt(lat.llm);
+      els.latGuard.textContent = fmt(lat.guardrails);
+      els.latTotal.textContent = fmt(lat.total);
+    }
+
+    async function loadMetaAndScenarios() {
+      try {
+        const healthRes = await fetch("/health");
+        if (healthRes.ok) {
+          const h = await healthRes.json();
+          els.metaBadge.textContent = `${h.llm_backend} · ${h.prompt_version}`;
+        }
+        const scRes = await fetch("/scenarios");
+        const data = await scRes.json();
+        els.scenarioSelect.innerHTML = "";
+        for (const sc of data.scenarios) {
+          const opt = document.createElement("option");
+          opt.value = sc.scenario_id;
+          opt.textContent = `${sc.title} (${sc.agent_name})`;
+          els.scenarioSelect.appendChild(opt);
+        }
+      } catch (err) {
+        addMessage("system", `Erreur de chargement de l'API : ${err.message}`);
+      }
+    }
+
+    async function startNewSession() {
+      if (ws) {
+        ws.close();
+        ws = null;
+      }
+      const scenarioId = els.scenarioSelect.value;
+      const res = await fetch("/sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scenario_id: scenarioId }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: res.statusText }));
+        addMessage("system", `Impossible de créer la session : ${err.detail}`);
+        return;
+      }
+      const info = await res.json();
+      currentSessionId = info.session_id;
+      els.messages.innerHTML = "";
+      connectWebSocket(currentSessionId);
+    }
+
+    function connectWebSocket(sessionId) {
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      ws = new WebSocket(`${proto}//${location.host}/ws/session/${sessionId}`);
+
+      ws.onopen = () => setWsConnected(true);
+      ws.onclose = () => setWsConnected(false);
+      ws.onerror = () => addMessage("system", "Erreur de connexion WebSocket.");
+
+      ws.onmessage = (event) => {
+        const msg = JSON.parse(event.data);
+        if (msg.type === "session_info") {
+          currentAgentName = msg.agent_name;
+          els.agentHeader.textContent = `${msg.agent_name} — ${msg.agent_role} (vous : ${msg.learner_role})`;
+          els.personaDesc.textContent = msg.persona_description;
+          els.disclaimerBanner.textContent = msg.disclaimer;
+          updateState(msg.state, msg.phase);
+          updateAvatar(msg.non_verbal);
+          updateFlags([], false);
+          addMessage("system", `Session ${msg.session_id.slice(0, 8)} prête — ${msg.title}.`);
+        } else if (msg.type === "agent_turn") {
+          updateState(msg.state, msg.phase);
+          updateAvatar(msg.non_verbal);
+          updateFlags(msg.guardrail_flags, msg.fallback_used);
+          updateLatencies(msg.latency_ms);
+          addMessage(
+            "agent",
+            msg.utterance,
+            `Tour ${msg.turn} · ${currentAgentName} · phase=${msg.phase}${msg.phase_changed ? " (transition)" : ""}`
+          );
+        } else if (msg.type === "learner_affect") {
+          updateLearnerAffect(msg);
+        } else if (msg.type === "error") {
+          addMessage("system", `Erreur (${msg.code}) : ${msg.message}`);
+        }
+      };
+    }
+
+    function sendMessage(text) {
+      if (!ws || ws.readyState !== WebSocket.OPEN || !text.trim()) return;
+      addMessage("user", text.trim(), "Soignant");
+      ws.send(JSON.stringify({ type: "user_message", text: text.trim(), client_ts: Date.now() }));
+      els.messageInput.value = "";
+      els.messageInput.focus();
+    }
+
+    function updateLearnerAffect(affect) {
+      els.visExpr.textContent = affect.expression || "neutral";
+      els.visGaze.textContent = affect.face_detected ? (affect.gaze_averted ? "fuyant" : "direct") : "-";
+      els.visTension.textContent = (affect.tension_score ?? 0).toFixed(2);
+      els.visConf.textContent = (affect.confidence ?? 0).toFixed(2);
+      els.visSource.textContent = affect.source || "fallback";
+    }
+
+    function stopWebcam() {
+      if (webcamTimer) {
+        clearInterval(webcamTimer);
+        webcamTimer = null;
+      }
+      if (webcamStream) {
+        webcamStream.getTracks().forEach((t) => t.stop());
+        webcamStream = null;
+      }
+      els.webcamVideo.srcObject = null;
+      els.webcamVideo.style.display = "none";
+      els.webcamBtn.textContent = "Activer la webcam (2 fps, traitement local)";
+      els.visSource.textContent = "inactive";
+    }
+
+    async function toggleWebcam() {
+      if (webcamStream) {
+        stopWebcam();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        addMessage("system", "Webcam non disponible dans ce navigateur.");
+        return;
+      }
+      try {
+        webcamStream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240 } });
+        els.webcamVideo.srcObject = webcamStream;
+        els.webcamVideo.style.display = "block";
+        els.webcamBtn.textContent = "Désactiver la webcam";
+        const ctx = els.webcamCanvas.getContext("2d");
+        webcamTimer = setInterval(() => {
+          if (!ws || ws.readyState !== WebSocket.OPEN || !webcamStream) return;
+          ctx.drawImage(els.webcamVideo, 0, 0, 224, 224);
+          const imageB64 = els.webcamCanvas.toDataURL("image/jpeg", 0.65);
+          ws.send(JSON.stringify({ type: "video_frame", image_b64: imageB64 }));
+        }, 500);
+      } catch (err) {
+        addMessage("system", `Accès webcam refusé : ${err.message}`);
+        stopWebcam();
+      }
+    }
+
+    els.webcamBtn.addEventListener("click", toggleWebcam);
+    els.newSessionBtn.addEventListener("click", startNewSession);
+    els.resetBtn.addEventListener("click", () => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        els.messages.innerHTML = "";
+        ws.send(JSON.stringify({ type: "reset" }));
+      }
+    });
+    els.chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      sendMessage(els.messageInput.value);
+    });
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => sendMessage(chip.dataset.msg));
+    });
+
+    loadMetaAndScenarios();
+  </script>
+</body>
+</html>

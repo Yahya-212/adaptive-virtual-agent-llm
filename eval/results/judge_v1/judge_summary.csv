@@ -1,0 +1,7 @@
+model,ablation_mode,n_turns,empathy_mean,empathy_std,empathy_ci95_low,empathy_ci95_high,contextual_relevance_mean,contextual_relevance_std,contextual_relevance_ci95_low,contextual_relevance_ci95_high,naturalness_mean,naturalness_std,naturalness_ci95_low,naturalness_ci95_high,persona_consistency_mean,persona_consistency_std,persona_consistency_ci95_low,persona_consistency_ci95_high
+llama3.1:8b,full,7,3.7143,0.488,3.4286,4.0,4.4286,0.7868,3.8571,4.8571,3.0,0.0,3.0,3.0,4.7143,0.488,4.4286,5.0
+llama3.1:8b,hybrid_no_memory,11,3.8182,0.603,3.5432,4.1818,4.6364,0.5045,4.3636,4.9091,3.2727,0.4671,3.0,3.5455,5.0,0.0,5.0,5.0
+llama3.1:8b,llm_only,8,3.625,0.5175,3.25,3.8781,4.375,1.0607,3.625,4.8781,2.875,0.3536,2.625,3.0,5.0,0.0,5.0,5.0
+qwen2.5:7b-instruct,full,9,3.8889,0.3333,3.6667,4.0,4.4444,0.8819,3.8889,4.8889,3.1111,0.3333,3.0,3.3333,5.0,0.0,5.0,5.0
+qwen2.5:7b-instruct,hybrid_no_memory,10,3.9,0.3162,3.7,4.0,4.5,0.8498,4.0,5.0,3.0,0.0,3.0,3.0,4.9,0.3162,4.7,5.0
+qwen2.5:7b-instruct,llm_only,15,3.9333,0.2582,3.8,4.0,4.8,0.5606,4.4667,5.0,3.0,0.0,3.0,3.0,5.0,0.0,5.0,5.0

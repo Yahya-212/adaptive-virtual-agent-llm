@@ -1,0 +1,177 @@
+{
+  "timestamp_utc": "2026-12-20T15:07:02.863098+00:00",
+  "python_version": "3.14.8",
+  "torch_version": "2.11.0+cu128",
+  "cuda_available": true,
+  "gpu_name": "NVIDIA RTX A2000 8GB Laptop GPU",
+  "gpu_vram_gb": 8.0,
+  "hyperparams": {
+    "epochs": 12,
+    "batch_size": 16,
+    "lr": 3e-05,
+    "seed": 42,
+    "fp16": true
+  },
+  "leakage_audit": {
+    "n_raw": 602,
+    "n_clean": 602,
+    "exact_removed": 0,
+    "similarity_removed": 0,
+    "max_cosine_threshold": 0.72,
+    "max_cosine_observed": 0.669,
+    "test_sets": [
+      "eval\\analyzer_testset.json",
+      "eval\\analyzer_testset_hard.json"
+    ]
+  },
+  "camembert_training": {
+    "best_epoch": 12,
+    "train_time_s": 99.32,
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 5.1063,
+        "intent_acc": 0.3077,
+        "intent_macro_f1": 0.1753,
+        "is_mixed_acc": 0.9451,
+        "overall_mae": 0.282,
+        "mae_empathy": 0.2776,
+        "mae_directivity": 0.3019,
+        "mae_urgency": 0.2954,
+        "mae_ambiguity": 0.2531
+      },
+      {
+        "epoch": 2,
+        "train_loss": 3.3024,
+        "intent_acc": 0.7692,
+        "intent_macro_f1": 0.674,
+        "is_mixed_acc": 0.9451,
+        "overall_mae": 0.1734,
+        "mae_empathy": 0.1845,
+        "mae_directivity": 0.1894,
+        "mae_urgency": 0.179,
+        "mae_ambiguity": 0.1407
+      },
+      {
+        "epoch": 3,
+        "train_loss": 2.1464,
+        "intent_acc": 0.9341,
+        "intent_macro_f1": 0.926,
+        "is_mixed_acc": 0.989,
+        "overall_mae": 0.138,
+        "mae_empathy": 0.1387,
+        "mae_directivity": 0.125,
+        "mae_urgency": 0.1412,
+        "mae_ambiguity": 0.1472
+      },
+      {
+        "epoch": 4,
+        "train_loss": 1.322,
+        "intent_acc": 0.989,
+        "intent_macro_f1": 0.9887,
+        "is_mixed_acc": 0.989,
+        "overall_mae": 0.1163,
+        "mae_empathy": 0.1127,
+        "mae_directivity": 0.1056,
+        "mae_urgency": 0.1163,
+        "mae_ambiguity": 0.1307
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.8128,
+        "intent_acc": 1.0,
+        "intent_macro_f1": 1.0,
+        "is_mixed_acc": 0.978,
+        "overall_mae": 0.0938,
+        "mae_empathy": 0.0834,
+        "mae_directivity": 0.0909,
+        "mae_urgency": 0.0931,
+        "mae_ambiguity": 0.1077
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.5336,
+        "intent_acc": 0.978,
+        "intent_macro_f1": 0.9787,
+        "is_mixed_acc": 1.0,
+        "overall_mae": 0.0798,
+        "mae_empathy": 0.068,
+        "mae_directivity": 0.0815,
+        "mae_urgency": 0.0807,
+        "mae_ambiguity": 0.0889
+      },
+      {
+        "epoch": 7,
+        "train_loss": 0.3758,
+        "intent_acc": 0.989,
+        "intent_macro_f1": 0.9887,
+        "is_mixed_acc": 1.0,
+        "overall_mae": 0.07,
+        "mae_empathy": 0.0644,
+        "mae_directivity": 0.0705,
+        "mae_urgency": 0.0668,
+        "mae_ambiguity": 0.0785
+      },
+      {
+        "epoch": 8,
+        "train_loss": 0.2925,
+        "intent_acc": 1.0,
+        "intent_macro_f1": 1.0,
+        "is_mixed_acc": 1.0,
+        "overall_mae": 0.0629,
+        "mae_empathy": 0.0575,
+        "mae_directivity": 0.0646,
+        "mae_urgency": 0.0596,
+        "mae_ambiguity": 0.0698
+      },
+      {
+        "epoch": 9,
+        "train_loss": 0.2416,
+        "intent_acc": 1.0,
+        "intent_macro_f1": 1.0,
+        "is_mixed_acc": 1.0,
+        "overall_mae": 0.0601,
+        "mae_empathy": 0.0567,
+        "mae_directivity": 0.0581,
+        "mae_urgency": 0.0595,
+        "mae_ambiguity": 0.0663
+      },
+      {
+        "epoch": 10,
+        "train_loss": 0.2175,
+        "intent_acc": 1.0,
+        "intent_macro_f1": 1.0,
+        "is_mixed_acc": 1.0,
+        "overall_mae": 0.0563,
+        "mae_empathy": 0.0503,
+        "mae_directivity": 0.0578,
+        "mae_urgency": 0.0564,
+        "mae_ambiguity": 0.0607
+      },
+      {
+        "epoch": 11,
+        "train_loss": 0.1946,
+        "intent_acc": 1.0,
+        "intent_macro_f1": 1.0,
+        "is_mixed_acc": 1.0,
+        "overall_mae": 0.0555,
+        "mae_empathy": 0.0503,
+        "mae_directivity": 0.0568,
+        "mae_urgency": 0.0557,
+        "mae_ambiguity": 0.0593
+      },
+      {
+        "epoch": 12,
+        "train_loss": 0.1865,
+        "intent_acc": 1.0,
+        "intent_macro_f1": 1.0,
+        "is_mixed_acc": 1.0,
+        "overall_mae": 0.0548,
+        "mae_empathy": 0.0491,
+        "mae_directivity": 0.0558,
+        "mae_urgency": 0.0554,
+        "mae_ambiguity": 0.0587
+      }
+    ]
+  }
+}

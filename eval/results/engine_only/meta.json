@@ -1,0 +1,13 @@
+{
+  "mode": "engine_only",
+  "timestamp_utc": "2026-12-20T14:48:16.121887+00:00",
+  "python_version": "3.14.8",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "lambda_llm": 0.0,
+  "backend": "mock (engine-only deterministic ablation)",
+  "num_trajectories": 6,
+  "config_hashes": {
+    "hysteresis_on": "bdf7e1da508c",
+    "hysteresis_off": "c8a35e3c4e2a"
+  }
+}

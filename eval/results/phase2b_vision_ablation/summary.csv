@@ -1,0 +1,3 @@
+config,vision_weight,total_turns,mean_empathy_score,mean_directivity_score,mean_stress_delta,mean_trust_delta,vision_cues_triggered
+text_only,0.0,7,0.6643,0.0643,-0.1129,0.1311,0
+text_plus_vision,0.25,7,0.6192,0.1008,-0.1048,0.123,7

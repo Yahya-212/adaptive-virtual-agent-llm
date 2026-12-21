@@ -1,0 +1,5 @@
+{
+  "mode": "vision_ablation",
+  "timestamp_utc": "2026-12-20T15:11:53.778758+00:00",
+  "note": "Synthetic scripted LearnerAffect signals comparing late-fusion weight 0 vs 0.25."
+}

@@ -1,0 +1,50 @@
+{
+  "mode": "ablation",
+  "timestamp_utc": "2026-12-20T17:14:17.872187+00:00",
+  "backend": "ollama",
+  "publishable": true,
+  "prompt_version": "v4.0",
+  "models": [
+    "qwen2.5:7b-instruct",
+    "llama3.1:8b"
+  ],
+  "ablation_modes": [
+    "llm_only",
+    "hybrid_no_memory",
+    "full"
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "num_trajectories": 6,
+  "hardware": {
+    "python_version": "3.14.8",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "gpu": "NVIDIA RTX A2000 8GB Laptop GPU",
+    "gpu_vram_gb": 8.0,
+    "ollama_version": "0.40.24"
+  },
+  "config_hashes": {
+    "qwen2.5:7b-instruct|llm_only|s42": "52c2b27bfb40",
+    "qwen2.5:7b-instruct|llm_only|s43": "55017f0cd1bd",
+    "qwen2.5:7b-instruct|llm_only|s44": "16e646c48950",
+    "qwen2.5:7b-instruct|hybrid_no_memory|s42": "2856464f4ec8",
+    "qwen2.5:7b-instruct|hybrid_no_memory|s43": "bb7cc1295a29",
+    "qwen2.5:7b-instruct|hybrid_no_memory|s44": "6591b567015a",
+    "qwen2.5:7b-instruct|full|s42": "59a21d313d2e",
+    "qwen2.5:7b-instruct|full|s43": "33e82404e527",
+    "qwen2.5:7b-instruct|full|s44": "321b537bb0ec",
+    "llama3.1:8b|llm_only|s42": "afd3df398f6d",
+    "llama3.1:8b|llm_only|s43": "242a648d493e",
+    "llama3.1:8b|llm_only|s44": "4b31b10cb4a4",
+    "llama3.1:8b|hybrid_no_memory|s42": "ae111bc03489",
+    "llama3.1:8b|hybrid_no_memory|s43": "49c00d3d45b3",
+    "llama3.1:8b|hybrid_no_memory|s44": "48e66618c837",
+    "llama3.1:8b|full|s42": "8729e03bded5",
+    "llama3.1:8b|full|s43": "0a640a112d3a",
+    "llama3.1:8b|full|s44": "01307fcdacb4"
+  }
+}

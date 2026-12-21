@@ -1,0 +1,2 @@
+num_samples,analyzer_intent_acc,is_mixed_acc,analyzer_mae,mae_empathy,mae_directivity,mae_urgency,mae_ambiguity,latency_p50_ms,latency_p95_ms
+60,1.0,1.0,0.0115,0.0093,0.0367,0.0001,0.0,3.3264,5.2678

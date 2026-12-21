@@ -1,0 +1,13 @@
+# Phase 2A local ML/DL dependencies (PyTorch CUDA installed separately if needed)
+torch>=2.4
+transformers>=4.46
+tokenizers>=0.20
+safetensors>=0.4.5
+scikit-learn>=1.5
+
+# Phase 2B optional vision runtime dependencies (training runs on Google Colab Pro)
+timm>=1.0
+onnxruntime>=1.19
+mediapipe>=0.10
+opencv-python>=4.10
+pillow>=10.0
