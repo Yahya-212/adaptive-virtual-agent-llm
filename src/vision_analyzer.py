@@ -119,6 +119,8 @@ class MediaPipeFERAnalyzer(BaseVisionAnalyzer):
         self._torch_model: Any = None
         self._torch_device: Any = None
         self._face_mesh: Any = None
+        self._cv_face_cascade: Any = None
+        self._cv_profile_cascade: Any = None
         self._labels: list[str] = list(FER2013_LABELS)
 
     def _load_labels(self) -> list[str]:
@@ -153,6 +155,27 @@ class MediaPipeFERAnalyzer(BaseVisionAnalyzer):
                 )
         except Exception:  # noqa: BLE001
             self._face_mesh = None
+
+        # OpenCV Haar Cascade fallback when MediaPipe Face Mesh is unavailable (e.g., mp >= 1.x).
+        if self._face_mesh is None:
+            try:
+                import cv2  # type: ignore[import-not-found]
+
+                cascade_dir = getattr(getattr(cv2, "data", None), "haarcascades", "")
+                if cascade_dir:
+                    frontal = cv2.CascadeClassifier(
+                        f"{cascade_dir}haarcascade_frontalface_default.xml"
+                    )
+                    if not frontal.empty():
+                        self._cv_face_cascade = frontal
+                    profile = cv2.CascadeClassifier(
+                        f"{cascade_dir}haarcascade_profileface.xml"
+                    )
+                    if not profile.empty():
+                        self._cv_profile_cascade = profile
+            except Exception:  # noqa: BLE001
+                self._cv_face_cascade = None
+                self._cv_profile_cascade = None
 
         onnx_path = self.model_dir / "fer_vit_tiny.onnx"
         pt_path = self.model_dir / "fer_vit_tiny.pt"
@@ -216,36 +239,101 @@ class MediaPipeFERAnalyzer(BaseVisionAnalyzer):
         except Exception:  # noqa: BLE001
             return None
 
-    def _detect_crop_and_gaze(self, rgb: np.ndarray) -> tuple[np.ndarray, bool, bool]:
-        """Return ``(cropped_rgb, face_detected, gaze_averted)`` using MediaPipe landmarks."""
+    def _crop_with_padding(
+        self,
+        rgb: np.ndarray,
+        x: int,
+        y: int,
+        bw: int,
+        bh: int,
+        pad_ratio: float = 0.10,
+    ) -> np.ndarray:
         h, w = rgb.shape[:2]
-        if self._face_mesh is None:
+        pad_x = int(bw * pad_ratio)
+        pad_y = int(bh * pad_ratio)
+        x0 = max(0, x - pad_x)
+        y0 = max(0, y - pad_y)
+        x1 = min(w, x + bw + pad_x)
+        y1 = min(h, y + bh + pad_y)
+        return rgb[y0:y1, x0:x1] if (x1 > x0 and y1 > y0) else rgb
+
+    def _detect_crop_and_gaze(self, rgb: np.ndarray) -> tuple[np.ndarray, bool, bool]:
+        """Return ``(cropped_rgb, face_detected, gaze_averted)`` using MediaPipe or OpenCV."""
+        h, w = rgb.shape[:2]
+        if self._face_mesh is not None:
+            results = self._face_mesh.process(rgb)
+            if not results.multi_face_landmarks:
+                return rgb, False, False
+
+            landmarks = results.multi_face_landmarks[0].landmark
+            xs = [lm.x for lm in landmarks]
+            ys = [lm.y for lm in landmarks]
+            pad_x = (max(xs) - min(xs)) * 0.15
+            pad_y = (max(ys) - min(ys)) * 0.15
+            x0 = max(0, int((min(xs) - pad_x) * w))
+            y0 = max(0, int((min(ys) - pad_y) * h))
+            x1 = min(w, int((max(xs) + pad_x) * w))
+            y1 = min(h, int((max(ys) + pad_y) * h))
+            crop = rgb[y0:y1, x0:x1] if (x1 > x0 and y1 > y0) else rgb
+
+            # Estimate horizontal head-yaw proxy using nose tip (1) vs cheek edges (234, 454).
+            nose_x = landmarks[1].x
+            left_x = landmarks[234].x
+            right_x = landmarks[454].x
+            span = max(1e-4, abs(right_x - left_x))
+            center_x = 0.5 * (left_x + right_x)
+            yaw_ratio = abs(nose_x - center_x) / span
+            gaze_averted = yaw_ratio >= self.config.vision_gaze_yaw_threshold
+            return crop, True, gaze_averted
+
+        if self._cv_face_cascade is not None:
+            import cv2  # type: ignore[import-not-found]
+
+            gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+            frontal_faces = self._cv_face_cascade.detectMultiScale(
+                gray,
+                scaleFactor=1.1,
+                minNeighbors=5,
+                minSize=(40, 40),
+            )
+            if len(frontal_faces) > 0:
+                x, y, bw, bh = max(frontal_faces, key=lambda box: int(box[2]) * int(box[3]))
+                return self._crop_with_padding(rgb, int(x), int(y), int(bw), int(bh)), True, False
+
+            if self._cv_profile_cascade is not None:
+                profile_faces = self._cv_profile_cascade.detectMultiScale(
+                    gray,
+                    scaleFactor=1.1,
+                    minNeighbors=5,
+                    minSize=(40, 40),
+                )
+                if len(profile_faces) > 0:
+                    x, y, bw, bh = max(profile_faces, key=lambda box: int(box[2]) * int(box[3]))
+                    return (
+                        self._crop_with_padding(rgb, int(x), int(y), int(bw), int(bh)),
+                        True,
+                        True,
+                    )
+
+                flipped_gray = cv2.flip(gray, 1)
+                flipped_faces = self._cv_profile_cascade.detectMultiScale(
+                    flipped_gray,
+                    scaleFactor=1.1,
+                    minNeighbors=5,
+                    minSize=(40, 40),
+                )
+                if len(flipped_faces) > 0:
+                    fx, y, bw, bh = max(flipped_faces, key=lambda box: int(box[2]) * int(box[3]))
+                    x = w - int(fx) - int(bw)
+                    return (
+                        self._crop_with_padding(rgb, x, int(y), int(bw), int(bh)),
+                        True,
+                        True,
+                    )
+
             return rgb, False, False
 
-        results = self._face_mesh.process(rgb)
-        if not results.multi_face_landmarks:
-            return rgb, False, False
-
-        landmarks = results.multi_face_landmarks[0].landmark
-        xs = [lm.x for lm in landmarks]
-        ys = [lm.y for lm in landmarks]
-        pad_x = (max(xs) - min(xs)) * 0.15
-        pad_y = (max(ys) - min(ys)) * 0.15
-        x0 = max(0, int((min(xs) - pad_x) * w))
-        y0 = max(0, int((min(ys) - pad_y) * h))
-        x1 = min(w, int((max(xs) + pad_x) * w))
-        y1 = min(h, int((max(ys) + pad_y) * h))
-        crop = rgb[y0:y1, x0:x1] if (x1 > x0 and y1 > y0) else rgb
-
-        # Estimate horizontal head-yaw proxy using nose tip (1) vs cheek edges (234, 454).
-        nose_x = landmarks[1].x
-        left_x = landmarks[234].x
-        right_x = landmarks[454].x
-        span = max(1e-4, abs(right_x - left_x))
-        center_x = 0.5 * (left_x + right_x)
-        yaw_ratio = abs(nose_x - center_x) / span
-        gaze_averted = yaw_ratio >= self.config.vision_gaze_yaw_threshold
-        return crop, True, gaze_averted
+        return rgb, False, False
 
     @staticmethod
     def _preprocess_224(rgb: np.ndarray) -> np.ndarray:
@@ -272,7 +360,8 @@ class MediaPipeFERAnalyzer(BaseVisionAnalyzer):
             return LearnerAffect(face_detected=False, confidence=0.0, source="fallback")
 
         crop, face_detected, gaze_averted = self._detect_crop_and_gaze(rgb)
-        if not face_detected and self._face_mesh is not None:
+        has_detector = self._face_mesh is not None or self._cv_face_cascade is not None
+        if not face_detected and has_detector:
             return LearnerAffect(face_detected=False, confidence=0.0, source=self._backend)  # type: ignore[arg-type]
 
         tensor = self._preprocess_224(crop)

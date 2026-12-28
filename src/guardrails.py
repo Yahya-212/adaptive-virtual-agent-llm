@@ -6,7 +6,7 @@ import json
 import re
 
 from src.config import Settings
-from src.scenarios import ScenarioSpec, canonical_non_verbal_for
+from src.scenarios import ScenarioSpec
 from src.schemas import (
     EmotionalDelta,
     EmotionalState,
@@ -139,6 +139,45 @@ class OutputGuardrails:
 
         return violations
 
+    def _repair_nonverbal_cues(
+        self,
+        non_verbal: NonVerbalCues,
+        state: EmotionalState,
+        phase: Phase,
+    ) -> NonVerbalCues:
+        """Repair only the violating non-verbal fields, preserving all other valid cues."""
+        cfg = self.config
+        repaired = non_verbal.model_copy(deep=True)
+        high_stress = state.stress > cfg.guardrail_high_stress_threshold
+
+        if high_stress:
+            if repaired.facial_expression == FacialExpression.RELIEVED:
+                repaired.facial_expression = FacialExpression.ANXIOUS
+            if repaired.posture == Posture.OPEN:
+                repaired.posture = Posture.CLOSED
+            if repaired.gesture == Gesture.NODDING:
+                repaired.gesture = Gesture.FIDGETING
+
+        if state.agitation > cfg.guardrail_high_agitation_threshold:
+            if repaired.voice_tone in {VoiceTone.SOFT, VoiceTone.FLAT}:
+                repaired.voice_tone = VoiceTone.TREMBLING if high_stress else VoiceTone.SHARP
+
+        if phase == Phase.STABILIZED:
+            if repaired.facial_expression == FacialExpression.ANGRY:
+                repaired.facial_expression = FacialExpression.NEUTRAL
+            if repaired.gesture == Gesture.POINTING:
+                repaired.gesture = Gesture.NONE
+            if repaired.voice_tone in {VoiceTone.RAISED, VoiceTone.SHARP}:
+                repaired.voice_tone = VoiceTone.SOFT
+
+        if phase == Phase.ESCALATING:
+            if repaired.facial_expression == FacialExpression.RELIEVED:
+                repaired.facial_expression = FacialExpression.ANXIOUS
+            if repaired.gesture == Gesture.NODDING:
+                repaired.gesture = Gesture.FIDGETING
+
+        return repaired
+
     def apply(
         self,
         raw_output: LLMRawOutput,
@@ -180,7 +219,7 @@ class OutputGuardrails:
         non_verbal = raw_output.non_verbal
         if nv_violations:
             raw_violations.extend(nv_violations)
-            non_verbal = canonical_non_verbal_for(phase, state, cfg)
+            non_verbal = self._repair_nonverbal_cues(raw_output.non_verbal, state, phase)
             flags.append("nonverbal_corrected")
 
         sanitized = LLMRawOutput(

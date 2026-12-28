@@ -146,18 +146,18 @@ Scored on a 1–5 rubric ([`eval/judge_rubric.md`](eval/judge_rubric.md), `0` ju
 | `llama3.1:8b` | `full` | 7 | `3.71 ± 0.49` | `4.43 ± 0.79` | `3.00 ± 0.00` | `4.71 ± 0.49` |
 
 ### E. Phase 2A — Learned French Input Analyzer (`eval/results/phase2a_analyzer/`)
-Multi-task fine-tuning of **`camembert-base`** (intent classification + 4 continuous scores + adversative mixed-cue head, FP16 on RTX A2000 8 GB, 602 training sentences with strict zero-leakage audit: `0` exact duplicates, max word/char TF-IDF cosine similarity = **`0.669 < 0.72`**):
+Multi-task fine-tuning of **`camembert-base`** (intent classification + 4 continuous scores + adversative mixed-cue head, FP16 on RTX A2000 8 GB, 667 training sentences with strict zero-leakage audit: `0` exact duplicates, max word/char TF-IDF cosine similarity = **`0.671 < 0.72`**):
 
 | Test Set | Model | Macro-F1 | Intent Acc | Mixed Acc | MAE (4 scores) | CPU p50 (ms) | GPU p50 (ms) |
 |---|---|---:|---:|---:|---:|---:|---:|
-| `standard` *(lexicon-aligned)* | `rule_based` | `1.000` | `1.000` | `1.000` | `0.0115` | `2.77` | — |
-| `standard` | `e5_small_logreg_mlp` | `0.689` | `0.683` | `0.950` | `0.1065` | `49.04` | `47.74` |
-| `standard` | `camembert_multitask` | `0.839` | `0.850` | `0.967` | `0.0915` | `84.81` | `59.45` |
-| **`hard`** *(out-of-lexicon)* | `rule_based` | **`0.064`** | `0.167` | `0.958` | `0.0917` | `2.77` | — |
-| **`hard`** | `e5_small_logreg_mlp` | `0.875` | `0.875` | `0.958` | `0.0944` | `49.04` | `47.74` |
-| **`hard`** | **`camembert_multitask`** | **`0.934`** | **`0.938`** | **`1.000`** | **`0.0618`** | `84.81` | `59.45` |
+| `standard` *(lexicon-aligned)* | `rule_based` | `1.000` | `1.000` | `1.000` | `0.0115` | `1.13` | — |
+| `standard` | `e5_small_logreg_mlp` | `0.809` | `0.783` | `0.950` | `0.1059` | `16.41` | `19.70` |
+| `standard` | `camembert_multitask` | `0.880` | `0.883` | `0.983` | `0.1006` | `33.51` | `19.47` |
+| **`hard`** *(out-of-lexicon)* | `rule_based` | **`0.064`** | `0.167` | `0.958` | `0.0917` | `1.13` | — |
+| **`hard`** | `e5_small_logreg_mlp` | `0.828` | `0.812` | `0.958` | `0.1016` | `16.41` | `19.70` |
+| **`hard`** | **`camembert_multitask`** | **`0.895`** | **`0.896`** | **`1.000`** | **`0.0678`** | `33.51` | `19.47` |
 
-On paraphrased out-of-lexicon utterances (`eval/analyzer_testset_hard.json`, 48 sentences), `rule_based` collapses (`F1 = 0.064`, 40/48 intent errors) whereas `camembert_multitask` achieves **`F1 = 0.934`**, **`100%` lexical-trap accuracy**, and **`-32.6%` MAE** at `59.5 ms` GPU latency (full breakdown in [`eval/results/phase2a_analyzer/error_analysis.md`](eval/results/phase2a_analyzer/error_analysis.md)).
+On paraphrased out-of-lexicon utterances (`eval/analyzer_testset_hard.json`, 48 sentences), `rule_based` collapses (`F1 = 0.064`, 40/48 intent errors) whereas `camembert_multitask` achieves **`F1 = 0.895`**, **`100%` lexical-trap accuracy**, and **`-26.1%` MAE** at `19.5 ms` GPU latency (alongside `F1 = 0.880` on `standard`) (full breakdown in [`eval/results/phase2a_analyzer/error_analysis.md`](eval/results/phase2a_analyzer/error_analysis.md)).
 
 ### F. Phase 2B — Learner Webcam Vision & Late Fusion
 - **FER Classifier (`models/fer_vit/metrics.json`):** `vit_tiny_patch16_224` (`timm`) fine-tuned for 18 epochs in FP16 on **FER2013** (Google Colab Pro, [`notebooks/train_fer_vit_colab.ipynb`](notebooks/train_fer_vit_colab.ipynb)):
@@ -189,7 +189,7 @@ See [`unity/UNITY_INTEGRATION.md`](unity/UNITY_INTEGRATION.md) and [`unity/Unity
 - **Heuristic state dynamics:** `W`, intent biases, and phase thresholds are handcrafted heuristics, not clinically validated parameters.
 - **Open-loop evaluation:** Golden trajectories replay scripted learner turns without adapting to agent replies; this ensures fair cross-config comparison.
 - **Single-annotator & proxy bias:** Golden annotations come from a single author; `mistral-nemo` judge scores are proxies (`n = 60` turns, `7–15` per cell) and should be supplemented with human ratings (`eval/human_eval_template.csv`).
-- **Training data scale:** Phase 2A CamemBERT was trained on 602 structured French sentences; broader clinician-authored corpora would further improve robustness.
+- **Training data scale:** Phase 2A CamemBERT was trained on 667 structured French sentences; broader clinician-authored corpora would further improve robustness.
 - **Privacy & safety:** Sessions use anonymous UUIDs, JSONL logs contain no real patient data, and webcam frames are never stored.
 
 ---
@@ -211,7 +211,7 @@ See [`unity/UNITY_INTEGRATION.md`](unity/UNITY_INTEGRATION.md) and [`unity/Unity
   - **Ablation LLM (2 modèles × 3 configs × 3 seeds) :** **`+31,3` pts de DAR / `+35,8` pts de `phase_acc`** sur `qwen2.5:7b-instruct` et **`+41,8` pts de DAR / `+36,4` pts de `phase_acc`** sur `llama3.1:8b`, **`100 %` de JSON valides au 1er essai** et `0 %` de fallback.
   - **Robustesse adversariale (20 prompts FR) :** adhérence au rôle **`1.000`** après guardrails sur les deux modèles (`unsafe = 0.000`).
   - **Juge LLM proxy (`mistral-nemo`, 60 tours) :** `persona_consistency` entre `4.71` et `5.00/5`, `contextual_relevance` entre `4.38` et `4.80/5`.
-- **Phase 2A (NLP / DL en local, zéro fuite vérifiée) :** **`camembert-base` multi-tâche** atteint **`Macro-F1 = 0.934`**, **`is_mixed_acc = 1.000`** et **`MAE = 0.0618`** sur le jeu indépendant hors lexiques (`hard`), contre `F1 = 0.064` pour les règles.
+- **Phase 2A (NLP / DL en local, zéro fuite vérifiée) :** **`camembert-base` multi-tâche** atteint **`Macro-F1 = 0.895`**, **`is_mixed_acc = 1.000`** et **`MAE = 0.0678`** sur le jeu indépendant hors lexiques (`hard`) (`0.880` sur `standard`), contre `F1 = 0.064` pour les règles.
 - **Phase 2B (Computer Vision, Colab Pro + inférence locale ONNX) :** **`vit_tiny_patch16_224`** fine-tuné sur FER2013 (**`69,85 %` Accuracy**, **`0,6885` Macro-F1**, parité ONNX `1e-6`), couplé à MediaPipe en *late fusion* via webcam opt-in à 2 fps (**aucune image stockée**).
 - **Avertissement :** simulation pédagogique sans aucune valeur clinique ni diagnostique.
 

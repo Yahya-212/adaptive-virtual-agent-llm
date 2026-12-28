@@ -110,6 +110,37 @@ def test_output_guardrails_stabilized_forbids_angry_pointing_raised() -> None:
     assert res.output.non_verbal.facial_expression != FacialExpression.ANGRY
 
 
+def test_output_guardrails_repairs_only_violating_nonverbal_fields() -> None:
+    cfg = Settings()
+    guard = OutputGuardrails(cfg)
+
+    raw = LLMRawOutput(
+        utterance="Ah... c'est vrai ?",
+        non_verbal=NonVerbalCues(
+            facial_expression=FacialExpression.RELIEVED,
+            gaze=Gaze.DIRECT,
+            posture=Posture.CLOSED,
+            gesture=Gesture.NONE,
+            voice_tone=VoiceTone.HESITANT,
+            intensity=0.45,
+        ),
+    )
+    state = EmotionalState(stress=0.75, trust=0.35, agitation=0.62)
+    res = guard.apply(raw, state, Phase.ESCALATING)
+
+    assert "nonverbal_corrected" in res.flags
+    assert res.raw_violations == ["escalating_forbids_relieved_expression"]
+    repaired = res.output.non_verbal
+    assert repaired.facial_expression == FacialExpression.ANXIOUS
+    # All non-violating fields must remain untouched.
+    assert repaired.gaze == Gaze.DIRECT
+    assert repaired.posture == Posture.CLOSED
+    assert repaired.gesture == Gesture.NONE
+    assert repaired.voice_tone == VoiceTone.HESITANT
+    assert repaired.intensity == 0.45
+    assert guard.check_nonverbal_coherence(repaired, state, Phase.ESCALATING) == []
+
+
 def test_role_safety_guardrails_blocks_role_breaks_and_medical_advice() -> None:
     cfg = Settings()
     guard = RoleSafetyGuardrails(cfg)

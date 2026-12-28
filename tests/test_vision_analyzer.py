@@ -213,3 +213,19 @@ def test_gitignore_excludes_fer_vit_models(path_str: str) -> None:
     assert "models/" in gi
     assert "*.onnx" in gi
     assert path_str.startswith("models/")
+
+
+def test_opencv_haar_fallback_rejects_blank_frame() -> None:
+    cv2 = pytest.importorskip("cv2")
+    import numpy as np
+
+    cfg = Settings(vision_backend="auto")
+    analyzer = MediaPipeFERAnalyzer(cfg)
+    analyzer._ensure_initialized()
+    assert analyzer._face_mesh is not None or analyzer._cv_face_cascade is not None
+
+    ok, buf = cv2.imencode(".jpg", np.zeros((240, 320, 3), dtype=np.uint8))
+    assert ok
+    result = analyzer.analyze_frame_bytes(buf.tobytes())
+    assert result.face_detected is False
+    assert result.confidence == 0.0

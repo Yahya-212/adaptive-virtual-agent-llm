@@ -394,6 +394,92 @@ def build_raw_samples(seed: int = 42) -> list[dict[str, Any]]:
             txt = f"{p}{item[0].lower() + item[1:]}" if p else item
             samples.append(_rec(txt, "other"))
 
+    # 13. Counterfactual slices to prevent spurious lexical shortcuts (Phase 2A polish)
+    # 13a. Supportive / polite imperatives (empathic_statement & reassurance, no "Bonjour").
+    _e = "empathic_statement"
+    _r = "reassurance"
+    supportive_imperatives = [
+        ("Prenez un moment pour souffler, je reste à votre écoute.", _e, 0.85),
+        ("Mettez-vous à votre aise, nous avons tout le temps qu'il faut.", _r, 0.75),
+        ("Respirez tranquillement, vous pouvez poser toutes vos questions.", _r, 0.78),
+        ("Installez-vous sans vous presser, je vous accorde toute mon attention.", _e, 0.82),
+        ("Prenez votre temps pour digérer cela, rien ne presse.", _e, 0.88),
+        ("Posez-vous calmement, je vous accompagne pas à pas.", _e, 0.85),
+        ("Parlez-moi librement de ce qui vous inquiète, je vous écoute.", _e, 0.82),
+        ("Accordez-vous une pause, nous reprendrons quand vous voudrez.", _e, 0.86),
+        ("Détendez-vous un peu, vous pouvez compter sur notre équipe.", _r, 0.76),
+        ("Asseyez-vous tranquillement, je suis disponible pour vous expliquer.", _r, 0.75),
+        ("Prenez le temps de réfléchir, aucune décision ne vous est imposée.", _r, 0.80),
+        ("Exprimez votre inquiétude librement, elle est légitime.", _e, 0.84),
+        ("Faites une pause si c'est difficile, je demeure près de vous.", _e, 0.88),
+        ("Soufflez quelques instants, nous allons avancer à votre rythme.", _e, 0.86),
+        ("Gardez votre calme autant que possible, vous êtes soutenu ici.", _r, 0.75),
+        ("Prenez une grande inspiration, je vous explique tout doucement.", _e, 0.82),
+        ("Ne vous pressez surtout pas, nous prendrons le temps nécessaire.", _r, 0.78),
+        ("Restez tranquille, personne ne va vous brusquer aujourd'hui.", _r, 0.76),
+        ("Laissez-vous le temps d'assimiler, je réponds à vos craintes.", _e, 0.83),
+        ("Asseyez-vous près de moi, je prends le temps de vous entendre.", _e, 0.82),
+        ("Prenez soin de souffler, cette attente est éprouvante pour vous.", _e, 0.86),
+        ("Trouvez une position confortable, je suis entièrement disponible.", _e, 0.80),
+        ("Confiez-moi vos doutes sans retenue, je respecte votre ressenti.", _e, 0.85),
+        ("Avancez à votre propre cadence, je m'adapte à vos besoins.", _e, 0.84),
+        ("Prenez un verre et reprenez vos esprits, rien n'est urgent.", _r, 0.78),
+    ]
+    for txt, intent, emp in supportive_imperatives:
+        samples.append(_rec(txt, intent, emp=emp, dire=0.0, urg=0.0, amb=0.0))
+
+    # 13b. Reassuring medical updates containing negated alarming terms (benign / not cancer).
+    benign_updates = [
+        "Bonne nouvelle : la biopsie écarte tout cancer, la lésion est parfaitement bénigne.",
+        "Les examens sont rassurants, il n'y a aucune cellule maligne et aucun danger vital.",
+        "L'anomalie observée est totalement bénigne, ce n'est pas une tumeur cancéreuse.",
+        "Votre santé n'est pas en danger, les analyses confirment l'absence de cancer.",
+        "Les prélèvements ne montrent aucune lésion maligne, vous pouvez être soulagé.",
+        "Ce nodule n'est pas cancéreux ; il s'agit d'un simple kyste bénin sans gravité.",
+        "Je vous rassure : aucune métastase n'a été détectée, tout est normal.",
+        "Les résultats écartent définitivement l'hypothèse d'une maladie cancéreuse.",
+        "Il ne s'agit pas d'un carcinome mais d'une inflammation passagère bénigne.",
+        "Votre biopsie est négative, il n'existe aucun signe de tumeur maligne.",
+        "Tout va bien évoluer : cette petite lésion n'est absolument pas dangereuse.",
+        "Vous n'avez pas de cancer, le bilan complémentaire est tout à fait rassurant.",
+        "Aucun marqueur tumoral anormal n'apparaît sur votre dernière prise de sang.",
+        "La masse retirée est bénigne et ne présente aucun risque cancéreux.",
+        "Nous confirmons une simple lésion non cancéreuse nécessitant un suivi léger.",
+        "Les tissus analysés sont sains, il n'y a ni tumeur ni cellule agressive.",
+        "Heureusement, votre état n'est pas grave et aucune chimiothérapie n'est utile.",
+        "Le scanner ne révèle aucune atteinte maligne, seulement un détail bénin.",
+        "Soyez tranquille, ce résultat n'évoque pas une pathologie maligne sévère.",
+        "La lésion n'est pas évolutive et ne met pas votre vie en danger.",
+        "Nos analyses excluent toute lésion cancéreuse, le suivi reste très simple.",
+        "Ce n'est pas un cancer : nous allons juste vérifier l'évolution dans six mois.",
+        "Les résultats d'histologie sont favorables et écartent toute tumeur grave.",
+        "Rien de malin dans cette biopsie, vous pouvez rentrer chez vous sereinement.",
+        "L'absence totale de cellules cancéreuses confirme un pronostic très rassurant.",
+    ]
+    for txt in benign_updates:
+        samples.append(_rec(txt, "reassurance", emp=0.72, dire=0.0, urg=0.0, amb=0.10))
+
+    # 13c. Caregiver immediate commitments ("tout de suite" / "immédiatement" = caregiver action).
+    caregiver_commitments = [
+        "Je m'occupe tout de suite de vérifier votre dossier et je reviens vers vous.",
+        "Je vais immédiatement prévenir le médecin de garde pour votre mère.",
+        "J'appelle tout de suite l'équipe de radiologie pour obtenir un créneau.",
+        "Je vérifie immédiatement vos résultats et je reviens dans dix minutes.",
+        "Je pars tout de suite chercher un médecin afin de vous tenir informé.",
+        "Je fais immédiatement le point avec l'infirmière qui suit votre proche.",
+        "Je vous apporte des nouvelles concrètes dans cinq minutes, je m'en charge.",
+        "Je transmets tout de suite votre demande au spécialiste concerné.",
+        "Je contrôle immédiatement le suivi au poste de soins pour vous rassurer.",
+        "Je m'en vais vérifier sur-le-champ l'avancée de l'examen pour vous.",
+        "Je reviens dans dix minutes avec des réponses précises, je m'y engage.",
+        "Je vais tout de suite demander un point médical clair pour votre famille.",
+        "Je sollicite immédiatement mon collègue pour accélérer votre prise en charge.",
+        "Je note tout de suite votre inquiétude et j'alerte le praticien responsable.",
+        "Je me renseigne immédiatement sur le délai restant et je vous retrouve vite.",
+    ]
+    for txt in caregiver_commitments:
+        samples.append(_rec(txt, "reassurance", emp=0.70, dire=0.0, urg=0.0, amb=0.0))
+
     # Deduplicate internally while keeping order stable.
     seen: set[str] = set()
     unique: list[dict[str, Any]] = []
